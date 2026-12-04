@@ -10,7 +10,7 @@ A Concordia COMP 6321 group project exploring ClickHouse as a distributed embedd
 - Build a LangGraph application that presents retrieved papers with an LLM-generated answer and sources.
 - Evaluate quantization and, as the cluster supports it, replication and node-failure behavior.
 
-The project proposal is in [`distributed-vector-search-in-clickhouse-course-project-proposal.md`](distributed-vector-search-in-clickhouse-course-project-proposal.md). Dataset ingestion, vector tables, retrieval tools, and benchmarking are planned work; they are not included in this initial scaffold.
+The project proposal is in [`distributed-vector-search-in-clickhouse-course-project-proposal.md`](distributed-vector-search-in-clickhouse-course-project-proposal.md). **To run everything** (setup, loading the 1M embedded papers, the agent, the demo, switching the LLM, making more embeddings), follow [`RUNNING.md`](RUNNING.md). Project status and results are in [`HANDOFF.md`](HANDOFF.md).
 
 ## Local development stack
 
@@ -48,12 +48,13 @@ Other commands:
 ```bash
 ./cluster.sh status
 ./cluster.sh init
+./cluster.sh warm    # load the HNSW index into memory on every replica (run after restarts)
 ./cluster.sh down
 ```
 
 `init` reapplies the idempotent SQL schema. `load` imports `data/arxiv-metadata-oai-snapshot.json` through the distributed table. `down` stops the stack but keeps named volume data; `docker compose down --volumes` removes the data too.
 
-Open the LangGraph development UI at `http://localhost:2024`. The initial graph is a minimal placeholder, not yet connected to ClickHouse retrieval. ClickHouse nodes are configured with the `comp6321_cluster` cluster name; for example, from the first node:
+The LangGraph API runs at `http://localhost:2024` (open it in LangGraph Studio). The agent searches the `arxiv.papers` table; see `langgraph/README.md`. ClickHouse nodes are configured with the `comp6321_cluster` cluster name; for example, from the first node:
 
 ```bash
 docker compose exec clickhouse-1 clickhouse-client \
@@ -86,12 +87,14 @@ Run the automated failover test with `./cluster.sh test-failover`. It creates is
 
 This Compose setup uses a single Keeper instance, so it is a development demonstration of ClickHouse node failover, not resilient coordination or production high availability.
 
-## Planned search workflow
+## Search workflow
 
-1. Load and shard the arXiv abstracts dataset (target size: at least 1 GB).
-2. Generate 384-dimensional embeddings and store paper metadata with vectors in ClickHouse.
-3. Create distributed vector-search tables and compare exact scans with HNSW ANN queries.
-4. Add a LangGraph search tool that queries ClickHouse, then return an answer with paper citations.
-5. Run scaling, recall, quantization, hybrid-query, and fault-tolerance experiments and record reproducible results.
+1. Embed the 1M most recent arXiv papers on a Kaggle GPU (`embeddings/`, about 50 minutes), or embed the small JSON sample in the cluster with `scripts/generate_embeddings.py`.
+2. Load the embedded Parquet files and build the HNSW index: `python scripts/load_embedded.py <folder> --recreate` (about 15 minutes).
+3. Compare exact scans with HNSW queries on 1, 2 and 3 shards (`bench/`).
+4. Ask the LangGraph agent, which cites papers with arXiv IDs (`langgraph/`).
+5. Fault-tolerance experiments: `./cluster.sh test-failover`.
+
+The cluster runs ClickHouse 25.8. 25.3 has no vector-index cache, so HNSW queries were slower than exact scans there. See `HANDOFF.md` for status, results and known issues.
 
 See the proposal for the architecture, experiment plan, team areas, timeline, and references.

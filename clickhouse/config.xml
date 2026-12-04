@@ -46,4 +46,7 @@
     <distributed_ddl>
         <path>/clickhouse/task_queue/ddl</path>
     </distributed_ddl>
+    <!-- Keep HNSW graphs in memory between queries (ClickHouse 25.5+).
+         Without it every vector search reloads the graph from disk. -->
+    <vector_similarity_index_cache_size>2147483648</vector_similarity_index_cache_size>
 </clickhouse>
