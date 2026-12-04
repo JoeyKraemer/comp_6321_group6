@@ -1,0 +1,64 @@
+# Benchmark cluster: three single-replica ClickHouse nodes, each capped at the
+# same CPU and memory, so going from 1 to 2 to 3 shards adds real capacity
+# even though all containers share one machine.
+#
+#   BENCH_DATA_DIR  folder with the embedded Parquet files (read-only mount)
+#   BENCH_CPUS      CPU cores per node (default 4)
+#   BENCH_MEMORY    memory per node (default 7g: a single node must hold the
+#                   whole 1M-vector HNSW graph, about 1 GB, plus query memory)
+#   BENCH_IMAGE     ClickHouse server image (default clickhouse/clickhouse-server:25.8;
+#                   the 25.3 runs used :25.3 on fresh volumes - data written by
+#                   25.8 cannot be opened by 25.3)
+#
+# Stop the main cluster first (bash cluster.sh down) to free memory.
+
+x-bench-node: &bench-node
+  image: ${BENCH_IMAGE:-clickhouse/clickhouse-server:25.8}
+  restart: unless-stopped
+  environment:
+    CLICKHOUSE_DB: default
+    CLICKHOUSE_USER: default
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+    CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+  cpus: ${BENCH_CPUS:-4}
+  mem_limit: ${BENCH_MEMORY:-7g}
+  ulimits:
+    nofile: { soft: 262144, hard: 262144 }
+  networks: [bench]
+
+services:
+  bench-1:
+    <<: *bench-node
+    container_name: bench-1
+    hostname: bench-1
+    volumes:
+      - bench-1-data:/var/lib/clickhouse
+      - ./clickhouse/config.xml:/etc/clickhouse-server/config.d/bench.xml:ro
+      - ${BENCH_DATA_DIR:-../data}:/var/lib/clickhouse/user_files/embedded:ro
+    ports: ["18123:8123"]
+
+  bench-2:
+    <<: *bench-node
+    container_name: bench-2
+    hostname: bench-2
+    volumes:
+      - bench-2-data:/var/lib/clickhouse
+      - ./clickhouse/config.xml:/etc/clickhouse-server/config.d/bench.xml:ro
+    ports: ["18124:8123"]
+
+  bench-3:
+    <<: *bench-node
+    container_name: bench-3
+    hostname: bench-3
+    volumes:
+      - bench-3-data:/var/lib/clickhouse
+      - ./clickhouse/config.xml:/etc/clickhouse-server/config.d/bench.xml:ro
+    ports: ["18125:8123"]
+
+volumes:
+  bench-1-data:
+  bench-2-data:
+  bench-3-data:
+
+networks:
+  bench:

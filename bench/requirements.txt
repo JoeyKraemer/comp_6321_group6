@@ -1,0 +1,5 @@
+# bench/*.py, embeddings/verify_embeddings.py, scripts/vector_index_benchmark.py
+clickhouse-connect==1.14.0
+pyarrow==26.0.1
+numpy==2.5.5
+matplotlib==3.11.2
