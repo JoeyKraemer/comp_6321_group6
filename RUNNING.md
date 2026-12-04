@@ -1,7 +1,8 @@
 # How to run everything
 
 A step-by-step guide for the whole project: setup, loading the data, running
-the agent and the demo, switching the LLM, and making more embeddings.
+the agent and the demo, switching the LLM, making more embeddings and
+changing the number of shards.
 Commands are for **Windows PowerShell**; Linux/macOS notes are given where
 they differ. For background and results, see `HANDOFF.md`.
 
@@ -11,8 +12,8 @@ they differ. For background and results, see `HANDOFF.md`.
 | Once (or when the data changes) | [2. Get the data](#2-get-the-data), [3. Load it into the cluster](#3-load-it-into-the-cluster) |
 | Every session | [4. Start the cluster](#4-every-session-start-the-cluster) |
 | Using it | [5. Run the agent](#5-run-the-agent), [6. SQL demo in the Play UI](#6-sql-demo-in-the-play-ui) |
-| Changing things | [7. Change the LLM](#7-change-the-llm), [8. More or different embeddings](#8-more-or-different-embeddings) |
-| Other | [9. Benchmarks](#9-benchmarks), [10. Stop and reset](#10-stop-and-reset), [11. Troubleshooting](#11-troubleshooting) |
+| Changing things | [7. Change the LLM](#7-change-the-llm), [8. More or different embeddings](#8-more-or-different-embeddings), [9. Change shards or replicas](#9-change-the-number-of-shards-or-replicas) |
+| Other | [10. Benchmarks](#10-benchmarks), [11. Stop and reset](#11-stop-and-reset), [12. Troubleshooting](#12-troubleshooting) |
 
 **Running `cluster.sh` on Windows:** it is a bash script. Run it through Git
 Bash, not plain `bash` (in PowerShell, `bash` is WSL, which does not see
@@ -76,20 +77,24 @@ paper, made with `all-MiniLM-L6-v2`). Pick one option.
 
 ### Option A: download the team's copy (fastest)
 
-1. Download the shared Kaggle dataset (1.9 GB): `papers-000.parquet` to
-   `papers-019.parquet`, `queries.parquet` and `manifest.json`. Use the
-   dataset page's *Download* button, or the Kaggle CLI:
+1. Download the public Kaggle dataset (1.9 GB):
+   <https://www.kaggle.com/datasets/bluedragonz/arxiv-1m-minilm-embeddings>.
+   It holds `papers-000.parquet` to `papers-019.parquet`, `queries.parquet`
+   and `manifest.json`. You need a free Kaggle account. Use the page's
+   *Download* button, or the Kaggle CLI:
    ```powershell
    pip install kaggle
-   kaggle datasets download -d <owner>/<dataset-name> -p D:\arxiv\arxiv_embedded --unzip
+   kaggle datasets download -d bluedragonz/arxiv-1m-minilm-embeddings -p D:\arxiv\arxiv_embedded --unzip
    ```
+   The CLI needs an API token once: kaggle.com → *Settings* → *API* →
+   *Create New Token*, then put the downloaded `kaggle.json` in
+   `C:\Users\<you>\.kaggle\`.
 2. Put the files in one folder, e.g. `D:\arxiv\arxiv_embedded`.
 
 ### Option B: make the embeddings yourself on Kaggle (about 1 hour)
 
 A laptop CPU would take about 17 hours for 1M papers. A free Kaggle GPU takes
-about 50 minutes. The notebook is `embeddings/kaggle_embed_arxiv.ipynb`
-(on the `benchmarks` branch until it is merged).
+about 50 minutes. The notebook is `embeddings/kaggle_embed_arxiv.ipynb`.
 
 1. Kaggle → *Create* → *Import Notebook* → upload `kaggle_embed_arxiv.ipynb`.
 2. *Add Input* → search **Cornell-University/arxiv** → add it.
@@ -111,8 +116,7 @@ python embeddings\verify_embeddings.py D:\arxiv\arxiv_embedded
 This checks sizes, normalization and duplicates, and re-embeds 100 papers
 locally to confirm the vectors match.
 
-> `scripts/generate_embeddings.py` (on the `embedding-generation` branch)
-> embeds papers *inside* the cluster. It works for the 1,000-paper JSON
+> `scripts/generate_embeddings.py` embeds papers *inside* the cluster. It works for the 1,000-paper JSON
 > sample, but it is far too slow for 1M papers and does not work once the
 > HNSW index exists. Use the Kaggle files instead.
 
@@ -365,11 +369,82 @@ comparable with paper vectors of the same model. Changing the model means:
 
 ---
 
-## 9. Benchmarks
+## 9. Change the number of shards or replicas
+
+The main cluster has **2 shards × 2 replicas** (4 nodes). To *measure* the
+effect of 1, 2 or 3 shards, use the benchmark cluster (section 10): it
+already has all three side by side. Change the main cluster only if you want
+a different layout for the agent and the demo.
+
+The layout is defined in three places, which must agree:
+
+| File | What it sets |
+|---|---|
+| `docker-compose.yml` | One service per node; `CLICKHOUSE_SHARD` and `CLICKHOUSE_REPLICA` give each node its place |
+| `clickhouse/config.xml` | `<remote_servers>`: which nodes form each `<shard>` of `comp6321_cluster` |
+| `scripts/load_embedded.py` | `SHARD_PORTS` (one host port per shard) and `ALL_PORTS` (every node) |
+
+### Example: add a third shard (6 nodes)
+
+1. **`docker-compose.yml`:** copy the `clickhouse-4` service twice, as
+   `clickhouse-5` and `clickhouse-6`. In each copy, change:
+
+   | Field | `clickhouse-5` | `clickhouse-6` |
+   |---|---|---|
+   | `container_name` and `CLICKHOUSE_REPLICA` | `clickhouse-5` | `clickhouse-6` |
+   | `CLICKHOUSE_SHARD` | `"03"` | `"03"` |
+   | Data volume | `clickhouse-5-data` | `clickhouse-6-data` |
+   | Ports | `8127:8123`, `9004:9000` | `8128:8123`, `9005:9000` |
+
+   Add `clickhouse-5-data:` and `clickhouse-6-data:` under `volumes:` at the
+   bottom of the file, and both to the `langgraph` service's `depends_on`.
+2. **`clickhouse/config.xml`:** copy the second `<shard>` block and change
+   the hosts to `clickhouse-5` and `clickhouse-6`.
+3. **`scripts/load_embedded.py`:**
+   - `SHARD_PORTS = [8123, 8125, 8127]`
+   - add `"clickhouse-5": 8127, "clickhouse-6": 8128` to `ALL_PORTS`
+   - the loop after the insert (`for port in SHARD_PORTS + [8124, 8126]`)
+     becomes `for port in ALL_PORTS.values()`
+4. **Start it and reload.** ClickHouse does not move existing rows to a new
+   shard, so load everything again:
+   ```powershell
+   & "C:\Program Files\Git\bin\bash.exe" ./cluster.sh up
+   python scripts\load_embedded.py D:\arxiv\arxiv_embedded --recreate
+   & "C:\Program Files\Git\bin\bash.exe" ./cluster.sh warm
+   ```
+5. **Check:** query 6 in the Play UI (`demo_sql/6_cluster_layout.sql`) should
+   show three shards of about 333k papers each, with identical replicas.
+
+### Other layouts
+
+- **Fewer shards:** remove the nodes from all three files the same way, then
+  run `docker compose down --volumes` (old volumes keep the old shard's
+  data) and reload with `--recreate`.
+- **More replicas:** add a node with an existing shard number (e.g. a third
+  `"01"` node), list it in that `<shard>` block and in `ALL_PORTS`, then
+  reload with `--recreate`. A new replica can copy its data from its
+  partners instead, but only if its table is created with exactly the same
+  definition, HNSW index included, and `sql/init.sql` has no index. The
+  reload avoids that mismatch.
+- **No replicas** (1 node per shard, like the proposal's 3 nodes): this
+  works, but stopping any node then loses that shard's papers, so the
+  failover demo fails.
+
+**Memory:** every node holds its share of the index in RAM, plus ClickHouse
+itself. More nodes on one laptop share the same CPU and RAM, so queries do
+not get faster (see the benchmark results in `HANDOFF.md`). Six nodes plus a
+9B Ollama model is near the limit of 32 GB.
+
+`scripts/test_failover.sh` names `clickhouse-1` to `clickhouse-4`
+directly. It still tests shards 01 and 02 after the change, but not a new
+shard 03.
+
+---
+
+## 10. Benchmarks
 
 The benchmarks use a **separate** 3-node cluster with 1, 2 and 3 shards of
-the same data. Full steps are in `bench/README.md` (on the `benchmarks`
-branch). In short:
+the same data. Full steps are in `bench/README.md`. In short:
 
 ```powershell
 $env:BENCH_DATA_DIR = "D:\arxiv\arxiv_embedded"
@@ -384,7 +459,7 @@ It needs about 7 GB of RAM per node. **Stop the main cluster first**
 
 ---
 
-## 10. Stop and reset
+## 11. Stop and reset
 
 | Goal | Command | Data |
 |---|---|---|
@@ -395,7 +470,7 @@ It needs about 7 GB of RAM per node. **Stop the main cluster first**
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|

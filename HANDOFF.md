@@ -26,8 +26,9 @@ merge without conflicts.
   embedded with `all-MiniLM-L6-v2` (384 dims, normalized) on a Kaggle T4 in
   50 min. Also 1,000 held-out query papers (seed 6231) for recall tests.
 - Files: `papers-000..019.parquet`, `queries.parquet`, `manifest.json` (1.9 GB).
-- **To share:** publish the folder as a private Kaggle dataset and add the
-  team, or re-run `embeddings/kaggle_embed_arxiv.ipynb` (see `embeddings/README.md`).
+- **Download:** public Kaggle dataset
+  <https://www.kaggle.com/datasets/bluedragonz/arxiv-1m-minilm-embeddings>,
+  or re-run `embeddings/kaggle_embed_arxiv.ipynb` (see `embeddings/README.md`).
 
 ## Reproduce
 
