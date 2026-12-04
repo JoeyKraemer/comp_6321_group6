@@ -1,6 +1,6 @@
 services:
   clickhouse-keeper:
-    image: clickhouse/clickhouse-keeper:25.3
+    image: clickhouse/clickhouse-keeper:25.8
     container_name: clickhouse-keeper
     restart: unless-stopped
     volumes:
@@ -18,7 +18,7 @@ services:
       - comp6321
 
   clickhouse-1:
-    image: clickhouse/clickhouse-server:25.3
+    image: clickhouse/clickhouse-server:25.8
     container_name: clickhouse-1
     restart: unless-stopped
     depends_on:
@@ -43,7 +43,7 @@ services:
       - comp6321
 
   clickhouse-2:
-    image: clickhouse/clickhouse-server:25.3
+    image: clickhouse/clickhouse-server:25.8
     container_name: clickhouse-2
     restart: unless-stopped
     depends_on:
@@ -67,7 +67,7 @@ services:
       - comp6321
 
   clickhouse-3:
-    image: clickhouse/clickhouse-server:25.3
+    image: clickhouse/clickhouse-server:25.8
     container_name: clickhouse-3
     restart: unless-stopped
     depends_on:
@@ -91,7 +91,7 @@ services:
       - comp6321
 
   clickhouse-4:
-    image: clickhouse/clickhouse-server:25.3
+    image: clickhouse/clickhouse-server:25.8
     container_name: clickhouse-4
     restart: unless-stopped
     depends_on:
@@ -129,8 +129,19 @@ services:
       CLICKHOUSE_PORT: "8123"
       CLICKHOUSE_USER: default
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+      # Ollama on the host machine. Works as-is with Docker Desktop; on Linux,
+      # Ollama must listen beyond localhost (OLLAMA_HOST=0.0.0.0 on the host).
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      # Other LLM settings (LLM_PROVIDER, LLM_MODEL, ANTHROPIC_API_KEY, ...)
+      # are read from langgraph/.env, which is mounted with the code.
+    extra_hosts:
+      # Makes host.docker.internal resolve on Linux too (Docker Desktop has it built in).
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./langgraph:/app
+      # Keep the server's local state inside the container, so it never clashes
+      # with a `langgraph dev` run on the host from the same folder.
+      - /app/.langgraph_api
     ports:
       - "2024:2024"
     networks:

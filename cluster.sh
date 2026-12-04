@@ -60,6 +60,13 @@ case "$COMMAND" in
             'clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD"' \
             < sql/load_arxiv.sql
         ;;
+    warm)
+        # Loads the HNSW index into memory on every replica (lost on restart),
+        # so the first vector search in a demo is not a multi-second cold load.
+        wait_for_clickhouse
+        clickhouse_query "SELECT 1 FROM clusterAllReplicas('comp6321_cluster', view(SELECT arxiv_id FROM arxiv.papers_local ORDER BY cosineDistance(embedding, arrayResize([toFloat32(1)], 384, toFloat32(0))) LIMIT 1)) FORMAT Null"
+        clickhouse_query "SELECT hostName(), formatReadableSize(value) AS hnsw_index_in_memory FROM clusterAllReplicas('comp6321_cluster', system.metrics) WHERE metric = 'VectorSimilarityIndexCacheBytes' ORDER BY 1 FORMAT PrettyCompactMonoBlock"
+        ;;
     test-failover)
         "$ROOT_DIR/scripts/test_failover.sh"
         ;;
@@ -70,7 +77,7 @@ case "$COMMAND" in
         docker compose down
         ;;
     *)
-        printf 'Usage: %s [up|init|load|test-failover|status|down]\n' "$0" >&2
+        printf 'Usage: %s [up|init|load|warm|test-failover|status|down]\n' "$0" >&2
         exit 2
         ;;
 esac

@@ -1,0 +1,3 @@
+# scripts/load_embedded.py
+clickhouse-connect==1.14.0
+pyarrow==26.0.1
