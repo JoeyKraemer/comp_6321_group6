@@ -1,0 +1,2 @@
+sentence-transformers==6.3.0
+clickhouse-connect==1.14.0
