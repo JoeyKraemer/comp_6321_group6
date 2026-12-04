@@ -1,0 +1,24 @@
+<clickhouse>
+    <!-- Three benchmark clusters over the same three nodes: 1, 2 and 3 shards,
+         one replica each (replicas copy data, they do not split the work). -->
+    <remote_servers replace="true">
+        <bench_1shard>
+            <shard><replica><host>bench-1</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+        </bench_1shard>
+        <bench_2shard>
+            <shard><replica><host>bench-1</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+            <shard><replica><host>bench-2</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+        </bench_2shard>
+        <bench_3shard>
+            <shard><replica><host>bench-1</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+            <shard><replica><host>bench-2</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+            <shard><replica><host>bench-3</host><port>9000</port><user>default</user><password from_env="CLICKHOUSE_PASSWORD"/></replica></shard>
+        </bench_3shard>
+    </remote_servers>
+
+    <!-- Keep the HNSW graphs in memory between queries (warm runs).
+         25.3 has neither cache and reloads the graph on every query;
+         25.5+ uses vector_similarity_index_cache_size. Unknown keys are ignored. -->
+    <skipping_index_cache_size>2147483648</skipping_index_cache_size>
+    <vector_similarity_index_cache_size>3221225472</vector_similarity_index_cache_size>
+</clickhouse>
