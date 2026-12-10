@@ -1,0 +1,53 @@
+{
+ "args": {
+  "stamp": "run3",
+  "clients": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32
+  ],
+  "seconds": 20
+ },
+ "environment": {
+  "timestamp": "2026-12-10 11:24:49",
+  "git_commit": "0ab677a",
+  "host": "framework / Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "clickhouse_version": "25.8.33.6",
+  "vms": {
+   "ch-worker1": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker2": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker3": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker4": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-keeper": {
+    "vcpus": "2",
+    "max_memory": "4194304 KiB"
+   }
+  },
+  "worker_container_limits": "WORKER_CPUS=4.0\nWORKER_MEMORY=8G",
+  "settings": {
+   "max_threads": "'auto(1)'",
+   "hnsw_candidate_list_size_for_search": "256"
+  },
+  "server_settings": {
+   "vector_similarity_index_cache_policy": "SLRU",
+   "vector_similarity_index_cache_size": "4294967296",
+   "vector_similarity_index_cache_max_entries": "10000000",
+   "vector_similarity_index_cache_size_ratio": "0.5"
+  }
+ }
+}

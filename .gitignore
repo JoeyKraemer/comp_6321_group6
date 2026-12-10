@@ -23,3 +23,5 @@ embedding_ab_2m/
 
 # Saved agent answers (local demo output)
 langgraph/demo_answer_*.txt
+experiments/.venv/
+experiments/__pycache__/

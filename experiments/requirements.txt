@@ -1,0 +1,5 @@
+clickhouse-connect>=1.14
+pyarrow
+numpy
+matplotlib
+requests
