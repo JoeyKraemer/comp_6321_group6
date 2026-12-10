@@ -6,6 +6,8 @@ changing the number of shards.
 Commands are for **Windows PowerShell**; Linux/macOS notes are given where
 they differ. For background and results, see `HANDOFF.md`.
 
+> This guide covers the single-host Docker setup (container names such as `langgraph`, `clickhouse-1`). The five-VM deployment uses `comp6321-langgraph`, `comp6321-ollama` and a coordinator on the keeper VM: see `VM_DOCKER_TEMPLATE.md`.
+
 | When | Section |
 |---|---|
 | Once per machine | [1. One-time setup](#1-one-time-setup) |

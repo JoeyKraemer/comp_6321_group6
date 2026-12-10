@@ -25,9 +25,31 @@ Docker Compose starts four ClickHouse nodes, a ClickHouse Keeper instance, and a
 | ClickHouse Keeper | `9181` | Coordination |
 | LangGraph API | `2024` | Agent API and development UI |
 
+## Course demo deployment: five VMs plus local AI host
+
+The failover demo runs on five Fedora Server 45 VMs under libvirt, each running Docker. Ollama and LangGraph run as containers on the Fedora host.
+
+| VM | Address | Role |
+|---|---|---|
+| `ch-worker-1` | `192.168.122.19` | shard 01, replica 1 |
+| `ch-worker-2` | `192.168.122.130` | shard 01, replica 2 |
+| `ch-worker-3` | `192.168.122.220` | shard 02, replica 1 |
+| `ch-worker-4` | `192.168.122.184` | shard 02, replica 2 |
+| `ch-keeper` | `192.168.122.150` | ClickHouse Keeper plus a data-less ClickHouse coordinator |
+
+- **Entry point:** LangGraph and the loader query through the coordinator on the keeper VM, so stopping any worker leaves the entry point alive. Stopping one worker VM keeps queries working because its partner replica serves that shard.
+- **Limits:** all VMs share one physical host and Keeper is a single VM, so this shows worker-VM failover only, not host or Keeper high availability.
+- **Networking:** the VM containers use `network_mode: host`. ClickHouse `ON CLUSTER` DDL does not run behind Docker's bridge network, because a node must see the cluster's IP as its own. The VMs' firewalld must allow TCP 8123, 9000 and 9009 (and 9181 and 9234 on the keeper VM).
+- **Embeddings:** the 1.5M-paper corpus exists for MiniLM (384 dims) and Qwen3-Embedding (1024 dims). Each model loads into its own database (`arxiv_minilm`, `arxiv_qwen3`) with `scripts/load_embedded.py`.
+- **Evaluation:** `eval/questions.md` holds 100 draft questions (40 dev, 60 test) for the Qwen vs MiniLM and agent comparisons; the plan is in [`EXPERIMENT_PLAN.md`](EXPERIMENT_PLAN.md).
+- **Compose files:** [`docker/`](docker/README.md) holds the per-VM Compose projects, `scripts/vm-docker.sh` starts and stops them over SSH, and [`VM_DOCKER_TEMPLATE.md`](VM_DOCKER_TEMPLATE.md) has the full setup guide.
+
+The root `docker-compose.yml` below is the earlier single-host development setup; it is not used for the VM deployment.
+
 ## Requirements
 
 - Docker Engine and Docker Compose v2
+- Dataset: [`Cornell-University/arxiv`](https://www.kaggle.com/datasets/Cornell-University/arxiv)
 
 ## Start and manage the cluster
 
