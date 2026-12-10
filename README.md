@@ -9,6 +9,9 @@ A Concordia COMP 6321 group project exploring ClickHouse as a distributed embedd
 - Explore hybrid vector search with SQL filters and aggregations.
 - Build a LangGraph application that presents retrieved papers with an LLM-generated answer and sources.
 - Evaluate quantization and, as the cluster supports it, replication and node-failure behavior.
+- Compare two embedding models (MiniLM, 384 dims, and Qwen3-Embedding 0.6B, 1024 dims) on a 1.5M-paper corpus.
+- Kill a worker VM and show that the system keeps answering with identical results.
+- Compare three chat models in the LangGraph agent, and predetermined SQL tools (Mode A) against model-written read-only SQL (Mode B; not built yet), scored on a 100-question set.
 
 The project proposal is in [`distributed-vector-search-in-clickhouse-course-project-proposal.md`](distributed-vector-search-in-clickhouse-course-project-proposal.md). **To run everything** (setup, loading the 1M embedded papers, the agent, the demo, switching the LLM, making more embeddings), follow [`RUNNING.md`](RUNNING.md). Project status and results are in [`HANDOFF.md`](HANDOFF.md).
 
@@ -42,7 +45,28 @@ The failover demo runs on five Fedora Server 45 VMs under libvirt, each running 
 - **Networking:** the VM containers use `network_mode: host`. ClickHouse `ON CLUSTER` DDL does not run behind Docker's bridge network, because a node must see the cluster's IP as its own. The VMs' firewalld must allow TCP 8123, 9000 and 9009 (and 9181 and 9234 on the keeper VM).
 - **Embeddings:** the 1.5M-paper corpus exists for MiniLM (384 dims) and Qwen3-Embedding (1024 dims). Each model loads into its own database (`arxiv_minilm`, `arxiv_qwen3`) with `scripts/load_embedded.py`.
 - **Evaluation:** `eval/questions.md` holds 100 draft questions (40 dev, 60 test) for the Qwen vs MiniLM and agent comparisons; the plan is in [`EXPERIMENT_PLAN.md`](EXPERIMENT_PLAN.md).
+- **Status:** both embedding tables are loaded (1.5M papers each) with HNSW indexes. The failover test (below) and an end-to-end agent run have passed. Mode B SQL, the eval labels and the 100-question run are still open.
 - **Compose files:** [`docker/`](docker/README.md) holds the per-VM Compose projects, `scripts/vm-docker.sh` starts and stops them over SSH, and [`VM_DOCKER_TEMPLATE.md`](VM_DOCKER_TEMPLATE.md) has the full setup guide.
+
+### Run the VM demo
+
+1. Start the VMs (`virsh start ch-keeper ch-worker1 ... ch-worker4`), then start each stack: `sshpass -e scripts/vm-docker.sh start <keeper|worker-1..4>` (run per target; `SSHPASS` holds the VM root password). Per-VM settings live in `docker/environmentals/*.env` (demo values only); push them with `sync-env`.
+2. Load an embedding model into its own database through the coordinator, for example Qwen3:
+   ```bash
+   CLICKHOUSE_HOST=192.168.122.150 CLICKHOUSE_QUERY_NODE=192.168.122.150 \
+   CLICKHOUSE_ALL_NODES=... CLICKHOUSE_SHARD_PORTS=... CLICKHOUSE_PASSWORD=... \
+   python scripts/load_embedded.py <parquet-folder> --database arxiv_qwen3 --dimension 1024 --recreate
+   ```
+   See `VM_DOCKER_TEMPLATE.md` §10 for the full variable values (MiniLM uses `arxiv_minilm`, 384 dims).
+3. On the host, copy `docker/compose/.env.example` to `docker/compose/.env`, pick the embedding arm (`EMBEDDING_*`, `PAPERS_TABLE`; both arms are listed in `VM_DOCKER_TEMPLATE.md`), then `cd docker/compose && docker compose up -d --no-deps --build langgraph`. If a GPU Ollama container named `comp6321-ollama` is already running, reuse it; otherwise start the compose `ollama` service. Pull a chat model, for example `ollama pull qwen3.5:9b`. LangGraph runs with host networking and listens on `http://127.0.0.1:2024`.
+4. Ask a question: `docker exec comp6321-langgraph python chat.py "your question"`.
+5. Shut down: stop the host containers, then `virsh shutdown` each VM.
+
+### Measured so far
+
+- **Failover:** with the 1.5M-paper data loaded, shutting down one worker VM returned identical query results from the partner replica and the worker recovered in about 15 s after restart. This was a graceful shutdown, read-only; a hard power cut, the write path and two simultaneous worker losses are untested.
+- **Agent:** one question with `qwen3.5:9b` on the Radeon 890M took about 40 s end to end (query embedding plus search about 0.1 s). The answer showed a citation-numbering mismatch that the evaluation should score.
+- **Recall:** recall@10 of HNSW against exact search was checked on only 10 queries, so treat it as a smoke test.
 
 The root `docker-compose.yml` below is the earlier single-host development setup; it is not used for the VM deployment.
 
@@ -111,11 +135,12 @@ This Compose setup uses a single Keeper instance, so it is a development demonst
 
 ## Search workflow
 
-1. Embed the 1M most recent arXiv papers on a Kaggle GPU (`embeddings/`, about 50 minutes), or embed the small JSON sample in the cluster with `scripts/generate_embeddings.py`.
-2. Load the embedded Parquet files and build the HNSW index: `python scripts/load_embedded.py <folder> --recreate` (about 15 minutes).
+1. Embed the papers: 1M on a Kaggle GPU (`embeddings/`, about 50 minutes), the 1.5M MiniLM/Qwen3 sets with `embeddings/ollama_ab_experiment.py`, or the small JSON sample in the cluster with `scripts/generate_embeddings.py`.
+2. Load the embedded Parquet files and build the HNSW index: `python scripts/load_embedded.py <folder> --recreate`. Add `--database` and `--dimension` for a per-model database (see the VM demo section).
 3. Compare exact scans with HNSW queries on 1, 2 and 3 shards (`bench/`).
 4. Ask the LangGraph agent, which cites papers with arXiv IDs (`langgraph/`).
-5. Fault-tolerance experiments: `./cluster.sh test-failover`.
+5. Fault-tolerance experiments: `./cluster.sh test-failover` (local Compose) or shutting down a worker VM (VM demo).
+6. Score the agent and the two embedding models on `eval/questions.md` once the labels are filled in.
 
 The cluster runs ClickHouse 25.8. 25.3 has no vector-index cache, so HNSW queries were slower than exact scans there. See `HANDOFF.md` for status, results and known issues.
 
