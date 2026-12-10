@@ -2,6 +2,14 @@
 
 A Concordia COMP 6321 group project exploring ClickHouse as a distributed embeddings store for semantic search. The planned system combines a sharded ClickHouse cluster, approximate nearest-neighbor (ANN) search, and a LangGraph conversational RAG layer over a public arXiv dataset.
 
+## The idea behind the project
+
+Universities and research institutes produce a steady stream of reports, theses and articles, and many of them want to archive that material and keep it findable for the long term. Keyword search over such an archive works only when the reader already knows the right words. Semantic search finds papers by meaning, and a conversational layer can answer questions with cited sources.
+
+The idea was to build a system that is not tied to one collection: any dataset of academic documents can be embedded, stored and searched. A sharded and replicated ClickHouse cluster holds the vectors next to the metadata, so the archive can grow by adding nodes and keeps answering when a node fails. A LangGraph agent sits on top so people can ask questions in plain language and get answers that point back to the original documents.
+
+The public arXiv dataset is the demo corpus, chosen because it is large (1.5M papers here) and open. Moving to another archive means swapping the data and its embeddings, not redesigning the system. The project tests whether this design holds up: how embedding models compare on such a corpus, how the cluster behaves when a worker dies, and how well an agent can retrieve and cite from it.
+
 ## Project goals
 
 - Compare exact vector search with HNSW-based ANN search, including latency and recall@k.
