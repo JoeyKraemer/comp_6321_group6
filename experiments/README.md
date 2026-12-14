@@ -5,7 +5,7 @@ This folder holds everything needed to repeat the experiments on the five-VM Cli
 - Manual, command-by-command version of every experiment: [`MANUAL_STEPS.md`](MANUAL_STEPS.md)
 - Generated tables of the latest run: [`results/run1/SUMMARY.md`](results/run1/SUMMARY.md)
 - Figures: `results/run1/plots/*.png`
-- Plan and success criteria: [`../EXPERIMENT_PLAN.md`](../EXPERIMENT_PLAN.md); questions: [`../eval/questions.md`](../eval/questions.md)
+- Questions: [`../eval/questions.md`](../eval/questions.md)
 
 ## 1. What was run, and what each experiment answers
 
@@ -17,7 +17,7 @@ This folder holds everything needed to repeat the experiments on the five-VM Cli
 | E4 | `e4_failover.py` | Does the system keep answering when workers die? Graceful stop, power cut, one replica per shard, writes during an outage, whole shard lost | done, 6 scenarios |
 | E5 | `e5_questions.py` | Run the 100 evaluation questions through both embedding models; how much do the models agree; build the labelling sheet | retrieval done, **labels missing** |
 | (build time) | log copy in `results/load/` | HNSW build time | original load logs, not rerun (see limits) |
-| E6 | `e6_pruning.py`, `build_papers_by_cat.py` | Shard pruning: does sharding by category let a filtered query skip a shard? | scripts written by a teammate, **not run in `run1`**; see `../presentation_notes.md` section 8 |
+| E6 | `e6_pruning.py`, `build_papers_by_cat.py` | Shard pruning: does sharding by category let a filtered query skip a shard? | pre-filter variant run in `run1` to `run3`; post-filter and cache-on variants in `run1` only; results in `results/aggregate/AGGREGATE.md` |
 
 Not run yet: chat-model comparison (three models), fixed SQL tools vs model-written SQL (Mode B is not built), end-to-end agent scoring. These need the labels from E5 first.
 
@@ -115,7 +115,7 @@ A restarted VM answered on HTTP about 14 to 15 s after the start command, and it
 
 ## 6. Suggested report structure
 
-1. **Problem and design:** archive and search academic documents at scale; the architecture (2 shards x 2 replicas, keeper, coordinator, Ollama and LangGraph on the host). Diagram: `../project-setup.excalidraw`.
+1. **Problem and design:** archive and search academic documents at scale; the architecture (2 shards x 2 replicas, keeper, coordinator, Ollama and LangGraph on the host). Diagram: `../architecture.svg` (source `../architecture.excalidraw`).
 2. **Setup:** corpus (1.5M arXiv papers, seed 6231), the two embedding models and their query formats, index configuration, hardware, versions (from `SUMMARY.md` environment block).
 3. **Storage and indexing cost** (E1, load logs): table and index size, build time.
 4. **Vector search performance** (E2, E3): exact vs HNSW, recall/latency trade-off, concurrency.

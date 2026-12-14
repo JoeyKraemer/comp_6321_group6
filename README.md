@@ -1,6 +1,6 @@
 # Distributed Vector Search in ClickHouse
 
-A Concordia COMP 6321 group project exploring ClickHouse as a distributed embeddings store for semantic search. The planned system combines a sharded ClickHouse cluster, approximate nearest-neighbor (ANN) search, and a LangGraph conversational RAG layer over a public arXiv dataset.
+A Concordia COMP 6321 group project exploring ClickHouse as a distributed embeddings store for semantic search. The system combines a sharded ClickHouse cluster, approximate nearest-neighbor (ANN) search, and a LangGraph conversational RAG layer over a public arXiv dataset.
 
 ## The idea behind the project
 
@@ -21,7 +21,7 @@ The public arXiv dataset is the demo corpus, chosen because it is large (1.5M pa
 - Kill a worker VM and show that the system keeps answering with identical results.
 - Compare three chat models in the LangGraph agent, and predetermined SQL tools (Mode A) against model-written read-only SQL (Mode B; not built yet), scored on a 100-question set.
 
-The project proposal is in [`distributed-vector-search-in-clickhouse-course-project-proposal.md`](distributed-vector-search-in-clickhouse-course-project-proposal.md). **To run everything** (setup, loading the 1M embedded papers, the agent, the demo, switching the LLM, making more embeddings), follow [`RUNNING.md`](RUNNING.md). Project status and results are in [`HANDOFF.md`](HANDOFF.md).
+The project proposal is in [`distributed-vector-search-in-clickhouse-course-project-proposal.md`](distributed-vector-search-in-clickhouse-course-project-proposal.md). **To run everything** (setup, loading the embedded papers, the agent, the demo, switching the LLM, making more embeddings), follow [`RUNNING.md`](RUNNING.md). Measured results are in [`experiments/results/aggregate/AGGREGATE.md`](experiments/results/aggregate/AGGREGATE.md) (guide: [`experiments/README.md`](experiments/README.md)).
 
 ## Local development stack
 
@@ -53,7 +53,7 @@ The failover demo runs on five Fedora Server 45 VMs under libvirt, each running 
 - **Networking:** the VM containers use `network_mode: host`. ClickHouse `ON CLUSTER` DDL does not run behind Docker's bridge network, because a node must see the cluster's IP as its own. The VMs' firewalld must allow TCP 8123, 9000 and 9009 (and 9181 and 9234 on the keeper VM).
 - **Embeddings:** the 1.5M-paper corpus exists for MiniLM (384 dims) and Qwen3-Embedding (1024 dims). Each model loads into its own database (`arxiv_minilm`, `arxiv_qwen3`) with `scripts/load_embedded.py`.
 - **Experiments and results:** [`experiments/README.md`](experiments/README.md) is the evaluation report guide (scripts, raw data, figures, limits). Combined results of three repeated runs (mean ± sd, with AI-authored takeaways clearly labelled) are in [`experiments/results/aggregate/AGGREGATE.md`](experiments/results/aggregate/AGGREGATE.md); per-run data and plots sit in `experiments/results/run1..run3/`. [`experiments/MANUAL_STEPS.md`](experiments/MANUAL_STEPS.md) lists every step as plain commands.
-- **Evaluation:** `eval/questions.md` holds 100 draft questions (40 dev, 60 test) for the Qwen vs MiniLM and agent comparisons; the plan is in [`EXPERIMENT_PLAN.md`](EXPERIMENT_PLAN.md).
+- **Evaluation:** `eval/questions.md` holds 100 questions (40 dev, 60 test) for the Qwen vs MiniLM and agent comparisons; the relevance labels are still open. The experiment design and results are in [`experiments/README.md`](experiments/README.md).
 - **Status:** both embedding tables are loaded (1.5M papers each) with HNSW indexes. The failover test (below) and an end-to-end agent run have passed. Mode B SQL, the eval labels and the 100-question run are still open.
 - **Compose files:** [`docker/`](docker/README.md) holds the per-VM Compose projects, `scripts/vm-docker.sh` starts and stops them over SSH, and [`VM_DOCKER_TEMPLATE.md`](VM_DOCKER_TEMPLATE.md) has the full setup guide.
 
@@ -151,6 +151,6 @@ This Compose setup uses a single Keeper instance, so it is a development demonst
 5. Fault-tolerance experiments: `./cluster.sh test-failover` (local Compose) or shutting down a worker VM (VM demo).
 6. Score the agent and the two embedding models on `eval/questions.md` once the labels are filled in.
 
-The cluster runs ClickHouse 25.8. 25.3 has no vector-index cache, so HNSW queries were slower than exact scans there. See `HANDOFF.md` for status, results and known issues.
+The cluster runs ClickHouse 25.8. 25.3 has no vector-index cache, so HNSW queries were slower than exact scans there. Results and known limits are in [`experiments/README.md`](experiments/README.md).
 
 See the proposal for the architecture, experiment plan, team areas, timeline, and references.

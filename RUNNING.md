@@ -4,9 +4,9 @@ A step-by-step guide for the whole project: setup, loading the data, running
 the agent and the demo, switching the LLM, making more embeddings and
 changing the number of shards.
 Commands are for **Windows PowerShell**; Linux/macOS notes are given where
-they differ. For background and results, see `HANDOFF.md`.
+they differ. For background and results, see `README.md` and `experiments/README.md`.
 
-> This guide covers the single-host Docker setup (container names such as `langgraph`, `clickhouse-1`). The five-VM deployment uses `comp6321-langgraph`, `comp6321-ollama` and a coordinator on the keeper VM: see `VM_DOCKER_TEMPLATE.md`.
+> This is the original single-host (Windows) guide; some steps use the earlier 1M-paper set. For the current 1.5M-paper five-VM demo, start with `README.md`. This guide covers the single-host Docker setup (container names such as `langgraph`, `clickhouse-1`). The five-VM deployment uses `comp6321-langgraph`, `comp6321-ollama` and a coordinator on the keeper VM: see `VM_DOCKER_TEMPLATE.md`.
 
 | When | Section |
 |---|---|
@@ -434,7 +434,7 @@ The layout is defined in three places, which must agree:
 
 **Memory:** every node holds its share of the index in RAM, plus ClickHouse
 itself. More nodes on one laptop share the same CPU and RAM, so queries do
-not get faster (see the benchmark results in `HANDOFF.md`). Six nodes plus a
+not get faster (see `bench/README.md`). Six nodes plus a
 9B Ollama model is near the limit of 32 GB.
 
 `scripts/test_failover.sh` names `clickhouse-1` to `clickhouse-4`
