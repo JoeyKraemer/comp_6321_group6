@@ -154,3 +154,8 @@ This Compose setup uses a single Keeper instance, so it is a development demonst
 The cluster runs ClickHouse 25.8. 25.3 has no vector-index cache, so HNSW queries were slower than exact scans there. See `HANDOFF.md` for status, results and known issues.
 
 See the proposal for the architecture, experiment plan, team areas, timeline, and references.
+
+## Generative AI Acknowledgement 
+
+Generative AI was used in every aspect of this project. Please see the folder named "ai_chats" which includes AI chat history and conversations
+as well as prompts used by the team when building this project.
