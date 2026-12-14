@@ -1,0 +1,31 @@
+Generative AI was used in every aspect of this project. 
+
+It helped with writing the code and building the architecture of the project as well as implementing the necessary distributed features. 
+It was also used to help write our report and our presentation slides. 
+
+
+Below are prompts we used in this project and the GenAI used: 
+
+ChatGPT:  
+How can I configure and verify a distributed ClickHouse environment using Docker? 
+How can embedding dimensions, normalization and replication be validated using SQL? 
+
+ 
+AI use disclosure: During Parts B and C, I used Claude (Anthropic), through Claude Code, as a coding assistant. 
+I wrote the GPU notebook that embeds the arXiv papers with all-MiniLM-L6-v2, and chose the embedding model and the 2-shard, 2-replica cluster 
+layout. I worked with the AI to write the loader that puts the data into ClickHouse and builds the HNSW index. When the HNSW searches were slower 
+than the exact scan, I investigated the problem. With the AI's help I traced it to ClickHouse 25.3's missing index cache, and I decided to upgrade 
+to 25.8. I chose the experiments (shard count, exact vs HNSW, warm vs cold cache, quantization). The AI helped write the benchmark and plotting 
+scripts, which I ran and checked. For the LangGraph agent, I set the goal and tested it while the AI helped implement the search tools. I made all 
+commits and merges, published the datasets, and gave the demo. All results come from real runs on our cluster. 
+
+Report:  
+I used Claude to assist with refining and formatting the report:  
+Can you improve the sentence structure of the report while preserving its original meaning and technical accuracy? 
+Can you correct the grammatical errors and punctuation in the provided report sections? 
+Can you help me with the formatting and alignment of the report in LaTeX according to the provided template? 
+
+Presentation: 
+For the slides I asked Co-Pilot the following prompt: 
+Can you help me create a presentation for this project with the help of this document? [Included document: report] 
+I then reviewed what it gave me, and modified its output to meet our needs. 
