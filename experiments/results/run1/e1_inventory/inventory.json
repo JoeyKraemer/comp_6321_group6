@@ -1,0 +1,159 @@
+{
+ "environment": {
+  "timestamp": "2026-12-10 09:56:17",
+  "git_commit": "0ab677a",
+  "host": "framework / Linux-7.3.4-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "clickhouse_version": "25.8.33.6",
+  "vms": {
+   "ch-worker1": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker2": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker3": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-worker4": {
+    "vcpus": "4",
+    "max_memory": "8388608 KiB"
+   },
+   "ch-keeper": {
+    "vcpus": "2",
+    "max_memory": "4194304 KiB"
+   }
+  },
+  "worker_container_limits": "WORKER_CPUS=4.0\nWORKER_MEMORY=8G",
+  "settings": {
+   "max_threads": "'auto(1)'",
+   "hnsw_candidate_list_size_for_search": "256"
+  },
+  "server_settings": {
+   "vector_similarity_index_cache_policy": "SLRU",
+   "vector_similarity_index_cache_size": "4294967296",
+   "vector_similarity_index_cache_max_entries": "10000000",
+   "vector_similarity_index_cache_size_ratio": "0.5"
+  }
+ },
+ "replicas": [
+  {
+   "vm": "ch-worker1",
+   "address": "192.168.122.19",
+   "shard": 1,
+   "replica": 1,
+   "arm": "minilm",
+   "rows": 750443,
+   "parts": 1,
+   "bytes_on_disk": 2296790011,
+   "hnsw_index_bytes": 673086833,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker1",
+   "address": "192.168.122.19",
+   "shard": 1,
+   "replica": 1,
+   "arm": "qwen3",
+   "rows": 750443,
+   "parts": 1,
+   "bytes_on_disk": 5197606322,
+   "hnsw_index_bytes": 1644874508,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker2",
+   "address": "192.168.122.130",
+   "shard": 1,
+   "replica": 2,
+   "arm": "minilm",
+   "rows": 750443,
+   "parts": 1,
+   "bytes_on_disk": 2296790011,
+   "hnsw_index_bytes": 673086833,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker2",
+   "address": "192.168.122.130",
+   "shard": 1,
+   "replica": 2,
+   "arm": "qwen3",
+   "rows": 750443,
+   "parts": 1,
+   "bytes_on_disk": 5197606322,
+   "hnsw_index_bytes": 1644874508,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker3",
+   "address": "192.168.122.220",
+   "shard": 2,
+   "replica": 1,
+   "arm": "minilm",
+   "rows": 749557,
+   "parts": 1,
+   "bytes_on_disk": 2293661536,
+   "hnsw_index_bytes": 672263801,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker3",
+   "address": "192.168.122.220",
+   "shard": 2,
+   "replica": 1,
+   "arm": "qwen3",
+   "rows": 749557,
+   "parts": 1,
+   "bytes_on_disk": 5190898750,
+   "hnsw_index_bytes": 1642754808,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker4",
+   "address": "192.168.122.184",
+   "shard": 2,
+   "replica": 2,
+   "arm": "minilm",
+   "rows": 749557,
+   "parts": 1,
+   "bytes_on_disk": 2293661536,
+   "hnsw_index_bytes": 672263801,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  },
+  {
+   "vm": "ch-worker4",
+   "address": "192.168.122.184",
+   "shard": 2,
+   "replica": 2,
+   "arm": "qwen3",
+   "rows": 749557,
+   "parts": 1,
+   "bytes_on_disk": 5190898750,
+   "hnsw_index_bytes": 1642754808,
+   "is_readonly": 0,
+   "absolute_delay": 0,
+   "queue_size": 0
+  }
+ ],
+ "totals": {
+  "minilm": 1500000,
+  "qwen3": 1500000
+ }
+}

@@ -6,10 +6,12 @@ ClickHouse against the Distributed table, which fans out to every shard
 and merges the per-shard top-k on the coordinator node.
 """
 
+import math
 from dataclasses import dataclass
 from functools import lru_cache
 
 import clickhouse_connect
+import requests
 
 import settings
 
@@ -37,11 +39,43 @@ def _embedder():
     return SentenceTransformer(settings.EMBEDDING_MODEL)
 
 
+def _format_query(text: str) -> str:
+    """Apply the query-side template paired with a corpus embedding model."""
+    if settings.EMBEDDING_QUERY_FORMAT == "raw":
+        return text
+    if settings.EMBEDDING_QUERY_FORMAT == "qwen3-paper":
+        task = "Given a research paper title and abstract, retrieve semantically relevant research papers."
+        return f"Instruct: {task}\nQuery: {text}"
+    raise ValueError(f"Unknown EMBEDDING_QUERY_FORMAT: {settings.EMBEDDING_QUERY_FORMAT}")
+
+
 def embed(text: str) -> list[float]:
-    vector = _embedder().encode(text, normalize_embeddings=True).tolist()
+    query = _format_query(text)
+    if settings.EMBEDDING_PROVIDER == "sentence-transformers":
+        vector = _embedder().encode(query, normalize_embeddings=True).tolist()
+    elif settings.EMBEDDING_PROVIDER == "ollama":
+        response = requests.post(
+            f"{settings.EMBEDDING_OLLAMA_URL.rstrip('/')}/api/embed",
+            json={"model": settings.EMBEDDING_MODEL, "input": query,
+                  "options": {"num_ctx": 8192}},
+            timeout=120,
+        )
+        response.raise_for_status()
+        vectors = response.json().get("embeddings", [])
+        if len(vectors) != 1:
+            raise ValueError(f"Expected one query embedding, got {len(vectors)}")
+        vector = [float(value) for value in vectors[0]]
+        norm = math.sqrt(sum(value * value for value in vector))
+        if not all(math.isfinite(value) for value in vector) or not math.isfinite(norm) or norm == 0:
+            raise ValueError("Embedding response contains invalid values or a zero vector")
+        vector = [value / norm for value in vector]
+    else:
+        raise ValueError(f"Unknown EMBEDDING_PROVIDER: {settings.EMBEDDING_PROVIDER}")
+
     if len(vector) != settings.EMBEDDING_DIM:
         raise ValueError(
-            f"Embedding has {len(vector)} dimensions, expected {settings.EMBEDDING_DIM}"
+            f"Embedding has {len(vector)} dimensions, expected {settings.EMBEDDING_DIM}; "
+            "check that the query model matches the indexed corpus"
         )
     return vector
 

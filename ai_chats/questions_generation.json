@@ -1,0 +1,928 @@
+{
+  "description": "Record of how eval/questions.md was generated: the user requests, the plan requirements they refer to, and the resulting questions.",
+  "prompt": {
+    "user_messages": [
+      "we reduce it to 50 questions, please create them and I review them",
+      "increase the number to 100 questions"
+    ],
+    "context_from_EXPERIMENT_PLAN_md": [
+      "Create a fixed natural-language evaluation set stratified across broad research topics and arXiv categories.",
+      "Include straightforward semantic questions, paraphrases/synonyms, category/date filters, comparison questions, aggregation questions, ambiguous questions, and questions expected to return no strong match.",
+      "For each question, relevant paper IDs (ideally 3-10) are established later through human judgment by a single reviewer (the user).",
+      "Split questions into development/tuning and held-out test sets; do not tune on the final test set."
+    ],
+    "design_choices_made_by_assistant": [
+      "Corpus: 1.5M-paper arXiv snapshot (titles and abstracts).",
+      "Distribution scaled from 50 to 100: direct 28, paraphrase 16 (8 linked pairs), filter 16, comparison 10, aggregation 12, ambiguous 8, none 10.",
+      "Split: 40 dev, 60 test; paraphrase pairs kept in the same split.",
+      "expected_tool maps to the fixed LangGraph tools: search=search_papers, filter=search_papers_in_categories, areas=research_areas_for_topic.",
+      "Relevance labels are intentionally empty; the reviewer fills relevant_arxiv_ids."
+    ]
+  },
+  "answer": {
+    "file": "eval/questions.md",
+    "count": 100,
+    "questions": [
+      {
+        "id": "D01",
+        "type": "direct",
+        "question": "What are recent approaches to memory-efficient approximate nearest neighbor search in high dimensions?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D02",
+        "type": "direct",
+        "question": "Which papers use contrastive learning to train sentence embeddings?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D03",
+        "type": "direct",
+        "question": "How are vision transformers applied to medical image segmentation?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D04",
+        "type": "direct",
+        "question": "How is reinforcement learning from human feedback used to align language models?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D05",
+        "type": "direct",
+        "question": "Which graph neural network methods predict molecular properties?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D06",
+        "type": "direct",
+        "question": "What methods exist for retrieval-augmented generation in question answering?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D07",
+        "type": "direct",
+        "question": "How does the surface code achieve quantum error correction?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D08",
+        "type": "direct",
+        "question": "How are gravitational waves from binary black hole mergers detected and analyzed?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D09",
+        "type": "direct",
+        "question": "What approaches handle non-IID data in federated learning?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D10",
+        "type": "direct",
+        "question": "How do diffusion models generate images?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D11",
+        "type": "direct",
+        "question": "How do deep learning models predict protein structure?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D12",
+        "type": "direct",
+        "question": "What methods estimate causal effects from observational data?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D13",
+        "type": "direct",
+        "question": "How do distributed databases achieve fault tolerance and consensus?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D14",
+        "type": "direct",
+        "question": "How are transformers used for time series forecasting?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D15",
+        "type": "direct",
+        "question": "How do large language models perform few-shot in-context learning?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D16",
+        "type": "direct",
+        "question": "What techniques make transformer attention more efficient for long sequences?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D17",
+        "type": "direct",
+        "question": "How are convolutional neural networks used for satellite image land-cover classification?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D18",
+        "type": "direct",
+        "question": "What algorithms approximately solve the traveling salesman problem?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D19",
+        "type": "direct",
+        "question": "How is deep learning used for weather and climate forecasting?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D20",
+        "type": "direct",
+        "question": "What are the properties of topological insulators?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D21",
+        "type": "direct",
+        "question": "How do researchers measure anisotropies in the cosmic microwave background?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D22",
+        "type": "direct",
+        "question": "How is differential privacy applied to training neural networks?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D23",
+        "type": "direct",
+        "question": "What methods detect anomalies in multivariate time series?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D24",
+        "type": "direct",
+        "question": "How do neural networks learn representations of source code?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D25",
+        "type": "direct",
+        "question": "What solutions exist for the sparse reward problem in reinforcement learning?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D26",
+        "type": "direct",
+        "question": "How is automatic speech recognition done with end-to-end models?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D27",
+        "type": "direct",
+        "question": "What is known about circuit lower bounds and the P versus NP problem?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "D28",
+        "type": "direct",
+        "question": "How is machine learning used to discover new materials?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P01",
+        "type": "paraphrase (pair 1)",
+        "question": "How can neural networks be made smaller without losing accuracy?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P02",
+        "type": "paraphrase (pair 1)",
+        "question": "Model compression with pruning and quantization of deep networks",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P03",
+        "type": "paraphrase (pair 2)",
+        "question": "Teaching robots to grasp unfamiliar objects",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P04",
+        "type": "paraphrase (pair 2)",
+        "question": "Robotic manipulation of novel items using learned policies",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P05",
+        "type": "paraphrase (pair 3)",
+        "question": "Detecting fake or manipulated media",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P06",
+        "type": "paraphrase (pair 3)",
+        "question": "Deepfake detection methods",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P07",
+        "type": "paraphrase (pair 4)",
+        "question": "Ways to make language models forget specific training data",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P08",
+        "type": "paraphrase (pair 4)",
+        "question": "Machine unlearning for large language models",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P09",
+        "type": "paraphrase (pair 5)",
+        "question": "Making AI systems explain their decisions",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P10",
+        "type": "paraphrase (pair 5)",
+        "question": "Explainable artificial intelligence and feature attribution methods",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P11",
+        "type": "paraphrase (pair 6)",
+        "question": "Teaching computers to understand pictures and text together",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P12",
+        "type": "paraphrase (pair 6)",
+        "question": "Multimodal vision-language pretraining",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P13",
+        "type": "paraphrase (pair 7)",
+        "question": "Finding groups in data without labels",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P14",
+        "type": "paraphrase (pair 7)",
+        "question": "Unsupervised clustering algorithms",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P15",
+        "type": "paraphrase (pair 8)",
+        "question": "Speeding up the training of very large neural networks across many GPUs",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "P16",
+        "type": "paraphrase (pair 8)",
+        "question": "Parallelism strategies for distributed training of large models",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F01",
+        "type": "filter",
+        "question": "Find cs.DB papers since 2023 about vector indexes in databases",
+        "expected_tool": "filter",
+        "filter": "cs.DB, since 2023",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F02",
+        "type": "filter",
+        "question": "Find cs.CL papers since 2024 about long-context language models",
+        "expected_tool": "filter",
+        "filter": "cs.CL, since 2024",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F03",
+        "type": "filter",
+        "question": "Find cs.CV papers since 2023 about self-supervised pretraining for image representations",
+        "expected_tool": "filter",
+        "filter": "cs.CV, since 2023",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F04",
+        "type": "filter",
+        "question": "Find cs.LG papers since 2022 about neural network scaling laws",
+        "expected_tool": "filter",
+        "filter": "cs.LG, since 2022",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F05",
+        "type": "filter",
+        "question": "Find cs.CR papers since 2023 about membership inference attacks on machine learning models",
+        "expected_tool": "filter",
+        "filter": "cs.CR, since 2023",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F06",
+        "type": "filter",
+        "question": "Find astro-ph.CO papers since 2020 about measurements of the Hubble tension",
+        "expected_tool": "filter",
+        "filter": "astro-ph.CO, since 2020",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F07",
+        "type": "filter",
+        "question": "Find q-bio.NC papers since 2021 about neural population dynamics in decision making",
+        "expected_tool": "filter",
+        "filter": "q-bio.NC, since 2021",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F08",
+        "type": "filter",
+        "question": "Find cs.DC papers since 2022 about GPU cluster scheduling for deep learning training",
+        "expected_tool": "filter",
+        "filter": "cs.DC, since 2022",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F09",
+        "type": "filter",
+        "question": "Find cs.IR papers since 2023 about dense retrieval for search engines",
+        "expected_tool": "filter",
+        "filter": "cs.IR, since 2023",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F10",
+        "type": "filter",
+        "question": "Find cs.RO papers since 2022 about sim-to-real transfer for robot learning",
+        "expected_tool": "filter",
+        "filter": "cs.RO, since 2022",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F11",
+        "type": "filter",
+        "question": "Find stat.ML papers since 2021 about conformal prediction and uncertainty quantification",
+        "expected_tool": "filter",
+        "filter": "stat.ML, since 2021",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F12",
+        "type": "filter",
+        "question": "Find quant-ph papers since 2022 about variational quantum algorithms",
+        "expected_tool": "filter",
+        "filter": "quant-ph, since 2022",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F13",
+        "type": "filter",
+        "question": "Find cs.SE papers since 2023 about large language models for code generation and program repair",
+        "expected_tool": "filter",
+        "filter": "cs.SE, since 2023",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F14",
+        "type": "filter",
+        "question": "Find hep-th papers since 2020 about holographic entanglement entropy",
+        "expected_tool": "filter",
+        "filter": "hep-th, since 2020",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F15",
+        "type": "filter",
+        "question": "Find eess.AS papers since 2022 about neural speech enhancement and denoising",
+        "expected_tool": "filter",
+        "filter": "eess.AS, since 2022",
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "F16",
+        "type": "filter",
+        "question": "Find econ.EM papers since 2020 about difference-in-differences estimators",
+        "expected_tool": "filter",
+        "filter": "econ.EM, since 2020",
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C01",
+        "type": "comparison",
+        "question": "Compare HNSW and IVF indexes for vector search",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C02",
+        "type": "comparison",
+        "question": "How do transformers compare with state space models for sequence modeling?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C03",
+        "type": "comparison",
+        "question": "How does supervised pretraining compare with self-supervised pretraining for speech recognition?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C04",
+        "type": "comparison",
+        "question": "What are the differences between Paxos and Raft?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C05",
+        "type": "comparison",
+        "question": "How does LoRA compare with full fine-tuning?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C06",
+        "type": "comparison",
+        "question": "How do decoder-only language models compare with encoder-decoder models?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C07",
+        "type": "comparison",
+        "question": "Compare Adam and SGD for training deep networks",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C08",
+        "type": "comparison",
+        "question": "Contrast classical and quantum approaches to optimization problems",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C09",
+        "type": "comparison",
+        "question": "How do exact and approximate nearest neighbor methods compare in accuracy and speed?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "C10",
+        "type": "comparison",
+        "question": "Compare row-oriented and column-oriented storage for analytical databases",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A01",
+        "type": "aggregation",
+        "question": "Which research areas work on reinforcement learning for robots?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A02",
+        "type": "aggregation",
+        "question": "Which arXiv categories publish on protein language models?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A03",
+        "type": "aggregation",
+        "question": "Which fields study graph neural networks?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A04",
+        "type": "aggregation",
+        "question": "Which research areas cover differential privacy?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A05",
+        "type": "aggregation",
+        "question": "Which areas study reasoning in large language models?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A06",
+        "type": "aggregation",
+        "question": "Which communities work on quantum machine learning?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A07",
+        "type": "aggregation",
+        "question": "Which research areas study diffusion models?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A08",
+        "type": "aggregation",
+        "question": "Which fields work on neural network interpretability?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A09",
+        "type": "aggregation",
+        "question": "Which research areas apply machine learning to combinatorial optimization?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A10",
+        "type": "aggregation",
+        "question": "Which areas study exoplanet atmospheres?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A11",
+        "type": "aggregation",
+        "question": "Which communities work on fairness in machine learning?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "A12",
+        "type": "aggregation",
+        "question": "Which areas study fault tolerance in distributed systems?",
+        "expected_tool": "areas",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M01",
+        "type": "ambiguous",
+        "question": "transformers",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M02",
+        "type": "ambiguous",
+        "question": "bias in models",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M03",
+        "type": "ambiguous",
+        "question": "efficient inference",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M04",
+        "type": "ambiguous",
+        "question": "stability of the system",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M05",
+        "type": "ambiguous",
+        "question": "scaling",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M06",
+        "type": "ambiguous",
+        "question": "learning with noise",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M07",
+        "type": "ambiguous",
+        "question": "optimal control",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "M08",
+        "type": "ambiguous",
+        "question": "memory",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N01",
+        "type": "none",
+        "question": "What is the best hydration ratio for sourdough bread?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N02",
+        "type": "none",
+        "question": "How did the grain supply work in the Roman Republic?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N03",
+        "type": "none",
+        "question": "Customer reviews of the iPhone 17 camera",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N04",
+        "type": "none",
+        "question": "What are the opening hours of the Montreal Biodome?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N05",
+        "type": "none",
+        "question": "Clinical treatment guidelines for pediatric asthma in family practice",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N06",
+        "type": "none",
+        "question": "How do I file taxes as a freelancer in Canada?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "dev",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N07",
+        "type": "none",
+        "question": "Who won the 2022 FIFA World Cup?",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N08",
+        "type": "none",
+        "question": "Recipes for vegan lasagna",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N09",
+        "type": "none",
+        "question": "Best hiking trails near Banff",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      },
+      {
+        "id": "N10",
+        "type": "none",
+        "question": "Reviews of electric scooters under 500 dollars",
+        "expected_tool": "search",
+        "filter": null,
+        "split": "test",
+        "relevant_arxiv_ids": []
+      }
+    ]
+  }
+}

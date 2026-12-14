@@ -11,6 +11,8 @@ venv/
 
 # Local data and logs
 data/
+.embeddings/
+embedding_ab_2m/
 *.log
 .langgraph_api/
 
@@ -21,3 +23,5 @@ data/
 
 # Saved agent answers (local demo output)
 langgraph/demo_answer_*.txt
+experiments/.venv/
+experiments/__pycache__/

@@ -1,0 +1,54 @@
+{
+ "shard_sizes": [
+  [
+   1,
+   926861
+  ],
+  [
+   2,
+   573139
+  ]
+ ],
+ "chosen": [
+  {
+   "category": "hep-ph",
+   "shard": 2,
+   "papers": 64579
+  },
+  {
+   "category": "quant-ph",
+   "shard": 1,
+   "papers": 62884
+  },
+  {
+   "category": "hep-th",
+   "shard": 1,
+   "papers": 50420
+  },
+  {
+   "category": "cs.CV",
+   "shard": 1,
+   "papers": 46156
+  },
+  {
+   "category": "cond-mat.mes-hall",
+   "shard": 2,
+   "papers": 42813
+  },
+  {
+   "category": "cs.LG",
+   "shard": 1,
+   "papers": 39538
+  },
+  {
+   "category": "cond-mat.mtrl-sci",
+   "shard": 1,
+   "papers": 38588
+  },
+  {
+   "category": "gr-qc",
+   "shard": 1,
+   "papers": 35343
+  }
+ ]
+}

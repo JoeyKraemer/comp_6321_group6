@@ -1,0 +1,63 @@
+services:
+  clickhouse-keeper:
+    image: clickhouse/clickhouse-keeper:25.8
+    container_name: comp6321-keeper
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      KEEPER_RAFT_HOST: ${KEEPER_RAFT_HOST:?Set KEEPER_RAFT_HOST in .env}
+    volumes:
+      - keeper-data:/var/lib/clickhouse
+      - ./keeper.xml:/etc/clickhouse-keeper/keeper_config.xml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-keeper-client --host 127.0.0.1 --port 9181 -q 'ruok' | grep -q imok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+  # Data-less ClickHouse node on the keeper VM. LangGraph and the loader query
+  # through it, so stopping any worker VM never removes the client's entry point.
+  clickhouse-coordinator:
+    image: clickhouse/clickhouse-server:25.8
+    container_name: clickhouse-coordinator
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      clickhouse-keeper:
+        condition: service_healthy
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      CLICKHOUSE_SHARD: "00"
+      CLICKHOUSE_REPLICA: clickhouse-coordinator
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in .env}
+      CH_WORKER_1_HOST: ${CH_WORKER_1_HOST:?Set cluster hosts in .env}
+      CH_WORKER_2_HOST: ${CH_WORKER_2_HOST:?Set cluster hosts in .env}
+      CH_WORKER_3_HOST: ${CH_WORKER_3_HOST:?Set cluster hosts in .env}
+      CH_WORKER_4_HOST: ${CH_WORKER_4_HOST:?Set cluster hosts in .env}
+      KEEPER_HOST: ${KEEPER_RAFT_HOST}
+      CLICKHOUSE_INTERSERVER_HOST: ${KEEPER_RAFT_HOST}
+    volumes:
+      - coordinator-data:/var/lib/clickhouse
+      - ../../config/cluster.xml:/etc/clickhouse-server/config.d/comp6321.xml:ro
+      - ../../config/keeper-client.xml:/etc/clickhouse-server/config.d/keeper-client.xml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user default --password \"$${CLICKHOUSE_PASSWORD}\" --query 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+volumes:
+  keeper-data:
+  coordinator-data:

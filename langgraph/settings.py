@@ -20,10 +20,17 @@ CLICKHOUSE_USER = _env("CLICKHOUSE_USER", "default")
 CLICKHOUSE_PASSWORD = _env("CLICKHOUSE_PASSWORD", "clickhouse")
 PAPERS_TABLE = _env("PAPERS_TABLE", "arxiv.papers")
 
-# Must match the model and settings used to embed the papers
-# (scripts/generate_embeddings.py: all-MiniLM-L6-v2, L2-normalized, 384 dims).
+# Ollama base URL is shared by chat generation and optional Ollama embeddings.
+OLLAMA_BASE_URL = _env("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+
+# Query vectors must use the same model, formatting, normalization, dimension
+# and ClickHouse table as the indexed paper vectors. Provider may be
+# "sentence-transformers" (existing path) or "ollama" (matching corpus run).
+EMBEDDING_PROVIDER = _env("EMBEDDING_PROVIDER", "sentence-transformers").lower()
 EMBEDDING_MODEL = _env("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 EMBEDDING_DIM = int(_env("EMBEDDING_DIM", "384"))
+EMBEDDING_QUERY_FORMAT = _env("EMBEDDING_QUERY_FORMAT", "raw").lower()
+EMBEDDING_OLLAMA_URL = _env("EMBEDDING_OLLAMA_URL", OLLAMA_BASE_URL)
 
 # LLM: "ollama" (local, no key) or "anthropic" (hosted, needs ANTHROPIC_API_KEY).
 LLM_PROVIDER = _env("LLM_PROVIDER", "ollama").lower()
@@ -31,7 +38,6 @@ LLM_MODEL = _env(
     "LLM_MODEL",
     "claude-haiku-5-5" if LLM_PROVIDER == "anthropic" else "qwen3.5:9b",
 )
-OLLAMA_BASE_URL = _env("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 # Reasoning mode makes local models much slower on a CPU and is not needed here.
 LLM_THINKING = _env("LLM_THINKING", "false").lower() in ("1", "true", "yes")
 ANTHROPIC_EFFORT = _env("ANTHROPIC_EFFORT", "low")

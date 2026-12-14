@@ -1,0 +1,47 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: comp6321-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    # Optional GPU access can be configured for the host's supported runtime.
+    # Do not enable this blindly; validate the Fedora GPU/container runtime first.
+
+  langgraph:
+    build:
+      context: ../../langgraph
+      dockerfile: Dockerfile
+    container_name: comp6321-langgraph
+    restart: unless-stopped
+    # Host networking: a bridge-network container cannot reach the libvirt VM network
+    # (192.168.122.0/24; libvirt's firewall drops forwarded traffic). Ollama is reached
+    # through its loopback-published port, and the API is bound to loopback below.
+    network_mode: host
+    command: ["langgraph", "dev", "--host", "127.0.0.1", "--port", "2024", "--no-browser"]
+    depends_on:
+      - ollama
+    environment:
+      CLICKHOUSE_HOST: ${CH_COORDINATOR_HOST:?Set CH_COORDINATOR_HOST in docker/compose/.env}
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Set CLICKHOUSE_PASSWORD in docker/compose/.env}
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      LLM_PROVIDER: ollama
+      LLM_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-384}
+      EMBEDDING_QUERY_FORMAT: ${EMBEDDING_QUERY_FORMAT:-raw}
+      EMBEDDING_OLLAMA_URL: http://127.0.0.1:11434
+      PAPERS_TABLE: ${PAPERS_TABLE:-arxiv.papers}
+    volumes:
+      - langgraph-state:/app/.langgraph_api
+
+volumes:
+  ollama-data:
+  langgraph-state:

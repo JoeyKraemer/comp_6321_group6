@@ -36,8 +36,7 @@ Each tool result ends with the rows scanned and the query time reported by Click
 - The cluster running with embedded papers (`cluster.sh up`, then
   `python scripts/load_embedded.py D:/arxiv/arxiv_embedded --recreate`).
 - An LLM: either Ollama with a local model, or an Anthropic API key.
-- Query embeddings use `all-MiniLM-L6-v2`, normalized, which must match how the
-  papers were embedded.
+- Query embeddings must match the selected corpus vectors. Use `EMBEDDING_PROVIDER=sentence-transformers` for the existing MiniLM model, or `EMBEDDING_PROVIDER=ollama` for the exact Ollama embedding model used for the corpus. Set `PAPERS_TABLE`, `EMBEDDING_MODEL`, `EMBEDDING_DIM`, and `EMBEDDING_QUERY_FORMAT` together; see [`../VM_DOCKER_TEMPLATE.md`](../VM_DOCKER_TEMPLATE.md) for MiniLM/Qwen examples.
 
 ## Configuration
 
@@ -47,7 +46,12 @@ Copy `.env.example` to `.env` in this folder and edit it. Main settings:
 |---|---|---|
 | `LLM_PROVIDER` | `ollama` | `ollama` or `anthropic` |
 | `LLM_MODEL` | `qwen3.5:9b` / `claude-haiku-5-5` | Default depends on the provider |
-| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Use `127.0.0.1`, not `localhost`, on Windows |
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Ollama chat endpoint; also default embedding endpoint |
+| `EMBEDDING_PROVIDER` | `sentence-transformers` | `sentence-transformers` or `ollama` |
+| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Must exactly match corpus model/tag |
+| `EMBEDDING_DIM` | `384` | Must match vector dimensions stored in ClickHouse |
+| `EMBEDDING_QUERY_FORMAT` | `raw` | `raw` or `qwen3-paper` |
+| `PAPERS_TABLE` | `arxiv.papers` | Isolated table holding vectors for the selected model |
 | `ANTHROPIC_API_KEY` | | Only for `anthropic` |
 | `DEFAULT_TOP_K` | `5` | Papers per search |
 | `ABSTRACT_CHARS` | `600` | Abstract length sent to the model; lower it to speed up local models |
